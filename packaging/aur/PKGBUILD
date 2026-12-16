@@ -1,0 +1,54 @@
+# Maintainer: FoxStudio <contact@foxstudio.dev>
+# Local build from dist-electron/linux-unpacked/
+pkgname=voxelxlauncher-local
+_appname="VoxelXLauncher"
+_binname=voxelxlauncher
+pkgver=1.5.17
+pkgrel=1
+pkgdesc="Martian Launcher - Minecraft Launcher by FoxStudio (local build)"
+arch=('x86_64')
+url="https://github.com/foxstudio-201/VoxelXClient"
+license=('MIT')
+depends=('gtk3' 'nss' 'alsa-lib' 'libnotify')
+optdepends=('libappindicator-gtk3: tray icon support')
+provides=("${_binname}")
+conflicts=("${_binname}")
+options=('!strip' '!debug')
+
+source=("linux-unpacked.tar.xz")
+sha256sums=('216ce73467c4f49eae90921511aef871da0f2ed78e569568169a9a45d32565f4')
+
+prepare() {
+  cd "${srcdir}"
+  tar -xf linux-unpacked.tar.xz
+}
+
+package() {
+  cd "${srcdir}"
+
+  install -d "${pkgdir}/opt/${_appname}"
+  cp -r linux-unpacked/* "${pkgdir}/opt/${_appname}/"
+  cp -r linux-unpacked/.[!.]* "${pkgdir}/opt/${_appname}/" 2>/dev/null || true
+
+  chmod 4755 "${pkgdir}/opt/${_appname}/chrome-sandbox"
+
+  install -d "${pkgdir}/usr/bin"
+  ln -sf "/opt/${_appname}/${_binname}" "${pkgdir}/usr/bin/${_binname}"
+
+  install -d "${pkgdir}/usr/share/applications"
+  cat > "${pkgdir}/usr/share/applications/${_binname}.desktop" << EOF
+[Desktop Entry]
+Name=${_appname}
+Comment=${pkgdesc}
+Exec="/opt/${_appname}/${_binname}" %U
+Terminal=false
+Type=Application
+Icon=${_binname}
+Categories=Game;
+StartupWMClass=${_appname}
+EOF
+
+  install -d "${pkgdir}/usr/share/icons/hicolor/512x512/apps"
+  install -m 644 "${srcdir}/../../public/icon.png" \
+    "${pkgdir}/usr/share/icons/hicolor/512x512/apps/${_binname}.png" 2>/dev/null || true
+}
